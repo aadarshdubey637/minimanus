@@ -3,6 +3,8 @@
 A small Manus-style agent workspace in Next.js. Three agents, one live event stream,
 and a Supabase Postgres backing store so tasks survive a reload.
 
+**Live demo → [minimanus-tawny.vercel.app](https://minimanus-tawny.vercel.app)**
+
 | Agent | Where | What it does |
 |---|---|---|
 | **Orchestrator** | `src/lib/agents/orchestrator.ts` | Plans, delegates, writes the final Markdown. Runs a manual tool loop and executes parallel tool calls concurrently. |
@@ -93,10 +95,26 @@ are read from cache instead of re-uploaded.
 
 ## Deploying
 
+The live demo runs on **Vercel**, deployed from this repo. The three environment
+variables below must exist in the project *before* the first build — Next.js
+inlines the two `NEXT_PUBLIC_*` ones into the client bundle at build time, so
+adding them afterwards requires a redeploy to take effect.
+
+```bash
+vercel link
+vercel env add ANTHROPIC_API_KEY production        # repeat for the two NEXT_PUBLIC_* vars
+vercel --prod
+```
+
+On serverless, `/api/run` is bounded by `maxDuration = 300` (see
+`src/app/api/run/route.ts`) and needs Fluid Compute enabled — without it the
+platform caps functions at 60s and a long research run is cut off mid-stream.
+
+### Container
+
 `Dockerfile` targets a persistent container host (Railway, Render, Fly.io, a
-VPS). That's the right shape here: runs routinely take 3–6 minutes, and a
-container has no request timeout. `maxDuration = 800` on `/api/run` only matters
-if you move to a serverless host.
+VPS). That's the right shape for long runs: they routinely take 3–6 minutes, and
+a container has no request timeout at all.
 
 ```bash
 docker build \
