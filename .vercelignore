@@ -1,0 +1,8 @@
+# Vercel ignores .gitignore once this file exists, so everything has to be
+# listed here — including the secrets, which belong in the dashboard's
+# environment variables and must never ride along with the upload.
+node_modules
+.next
+.env.local
+.outputs/*
+!.outputs/.gitkeep
